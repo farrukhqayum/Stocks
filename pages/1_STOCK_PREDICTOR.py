@@ -62,8 +62,8 @@ with st.expander("⚙️ Advanced settings", expanded=False):
         tp_mult = st.slider("Take profit (ATR)", 1.05, 6.0, 1.30, 0.25)
         sl_mult = st.slider("Stop loss (ATR)", 0.5, 4.0, 0.75, 0.25)
     with c3:
-        pmin = st.slider("Min TP-first probability", 0.40, 0.90, 0.60, 0.01)
-        upmin = st.slider("Min upward probability", 0.40, 0.90, 0.55, 0.01)
+        pmin = st.slider("Min TP-first probability", 0.40, 0.90, 0.53, 0.01)
+        upmin = st.slider("Min upward probability", 0.40, 0.90, 0.53, 0.01)
     with c4:
         commission_bps = st.number_input("Commission (bps/side)", 0.0, 50.0, 1.0, 0.5)
         slippage_bps = st.number_input("Slippage (bps/side)", 0.0, 50.0, 5.0, 0.5)
