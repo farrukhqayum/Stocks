@@ -3,6 +3,14 @@ st.set_page_config(layout="wide", page_title="📈 MAIN - Machine Learning of St
 
 from imports import *
 
+import sys
+from pathlib import Path
+
+# `quant/` lives inside pages/, so put pages/ on sys.path so `import quant` works.
+PAGES_DIR = Path(__file__).resolve().parent
+if str(PAGES_DIR) not in sys.path:
+    sys.path.insert(0, str(PAGES_DIR))
+
 from mpl_toolkits.axes_grid1.inset_locator import inset_axes
 from matplotlib.ticker import LogLocator, LogFormatterSciNotation
 
