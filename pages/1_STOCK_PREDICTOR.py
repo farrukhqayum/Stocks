@@ -42,7 +42,7 @@ col_tickers, col_run = st.columns([4, 1])
 with col_tickers:
     tickers_txt = st.text_input(
         "Ticker universe",
-        value="AAPL, MSFT, NVDA, AMD, AMZN, SHOP, META, GOOGL, AVGO, JPM, COIN, MSTR, QCOM, SWKS, IBM, CRM, SNOW, BABA, XPEV, INTC, SNDK",
+        value="AAPL, MSFT, NVDA, AMZN, META, GOOGL, AVGO, JPM, COIN, MSTR, QCOM, SWKS, IBM, CRM, SNOW, BABA, XPEV, INTC, SNDK",
         placeholder="Comma- or space-separated tickers",
         help="US tickers separated by commas or spaces. SPY is the benchmark automatically.",
     )
@@ -59,11 +59,11 @@ with st.expander("⚙️ Advanced settings", expanded=False):
         period = st.selectbox("History", ["2y", "3y", "5y", "10y"], index=2)
         horizon = st.slider("Prediction horizon (days)", 5, 30, 10)
     with c2:
-        tp_mult = st.slider("Take profit (ATR)", 1.05, 6.0, 1.30, 0.25)
+        tp_mult = st.slider("Take profit (ATR)", 1.0, 6.0, 1.3, 0.25)
         sl_mult = st.slider("Stop loss (ATR)", 0.5, 4.0, 0.75, 0.25)
     with c3:
-        pmin = st.slider("Min TP-first probability", 0.40, 0.90, 0.53, 0.01)
-        upmin = st.slider("Min upward probability", 0.40, 0.90, 0.53, 0.01)
+        pmin = st.slider("Min TP-first probability", 0.40, 0.90, 0.52, 0.01)
+        upmin = st.slider("Min upward probability", 0.40, 0.90, 0.52, 0.01)
     with c4:
         commission_bps = st.number_input("Commission (bps/side)", 0.0, 50.0, 1.0, 0.5)
         slippage_bps = st.number_input("Slippage (bps/side)", 0.0, 50.0, 5.0, 0.5)
@@ -135,16 +135,16 @@ if st.session_state["model_history"]:
     st.dataframe(
         hist, use_container_width=True, hide_index=True,
         column_config={
-            "timestamp": "Timestamp",
-            "tickers_in": "Tickers (in)",
-            "tickers_used": "Tickers (used)",
-            "period": "Period",
-            "horizon": "Horizon",
-            "tp_atr": "TP ATR",
-            "sl_atr": "SL ATR",
-            "direction_acc": "Dir Acc %",
-            "tp_auc": "TP AUC",
-            "split": "Holdout start",
+            "timestamp":     st.column_config.TextColumn("Timestamp"),
+            "tickers_in":    st.column_config.NumberColumn("Tickers (in)",   format="%d"),
+            "tickers_used":  st.column_config.NumberColumn("Tickers (used)", format="%d"),
+            "period":        st.column_config.TextColumn("Period"),
+            "horizon":       st.column_config.NumberColumn("Horizon",        format="%d"),
+            "tp_atr":        st.column_config.NumberColumn("TP ATR",         format="%.2f"),
+            "sl_atr":        st.column_config.NumberColumn("SL ATR",         format="%.2f"),
+            "direction_acc": st.column_config.NumberColumn("Dir Acc %",      format="%.1f"),
+            "tp_auc":        st.column_config.NumberColumn("TP AUC",         format="%.2f"),
+            "split":         st.column_config.TextColumn("Holdout start"),
         },
     )
 else:
@@ -213,7 +213,7 @@ m2.metric("WATCH", int((out["Signal"] == "WATCH").sum()))
 m3.metric("AVOID", int((out["Signal"] == "AVOID").sum()))
 m4.metric("Direction accuracy", f"{met['direction_accuracy']*100:.1f}%")
 m5.metric("TP-first AUC",
-          f"{met['tp_auc']:.3f}" if pd.notna(met["tp_auc"]) else "n/a")
+          f"{met['tp_auc']:.2f}" if pd.notna(met["tp_auc"]) else "n/a")
 
 tab_pred, tab_charts, tab_diag = st.tabs(
     ["Predictions", "Interactive charts", "Diagnostics"]
@@ -223,25 +223,48 @@ with tab_pred:
     st.caption(
         f"Directional cutoff: P(Up) ≥ {DIRECTION_CUTOFF:.2f} → UP, else DOWN. "
         f"Expected return net of {cost_pct:.2f}% round-trip cost "
-        f"(commission {commission_bps:.1f} + slippage {slippage_bps:.1f} bps/side)."
+        f"(commission {commission_bps:.1f} + slippage {slippage_bps:.1f} bps/side). "
+        f"Row colors: green = BUY · yellow = WATCH · gray = AVOID."
     )
     cols = ["Ticker", "Signal", "Direction", "Close", "P_Up", "P_TP_First",
             "Expected_Return", "Expected_Return_Net",
             "ATR", "Entry_Reference", "TP", "SL"]
-    st.dataframe(out[cols], use_container_width=True, hide_index=True)
+    table = out[cols]
+
+    def _row_style(row):
+        sig = row["Signal"]
+        n = len(row)
+        if sig == "BUY":
+            return ["background-color: rgba(38,166,154,0.18); color: #26a69a; font-weight: 600"] * n
+        if sig == "WATCH":
+            return ["color: #ffa726"] * n
+        if sig == "AVOID":
+            return ["color: #6b6b6b; background-color: rgba(128,128,128,0.10)"] * n
+        return [""] * n
+
+    st.dataframe(
+        table.style.apply(_row_style, axis=1),
+        use_container_width=True,
+        hide_index=True,
+        column_config={
+            "Ticker":              st.column_config.TextColumn("Ticker"),
+            "Signal":              st.column_config.TextColumn("Signal"),
+            "Direction":           st.column_config.TextColumn("Direction"),
+            "Close":               st.column_config.NumberColumn("Close",             format="%.2f"),
+            "P_Up":                st.column_config.NumberColumn("P_Up (%)",          format="%.1f"),
+            "P_TP_First":          st.column_config.NumberColumn("P_TP_First (%)",    format="%.1f"),
+            "Expected_Return":     st.column_config.NumberColumn("Exp Ret (%)",       format="%.2f"),
+            "Expected_Return_Net": st.column_config.NumberColumn("Exp Ret Net (%)",   format="%.2f"),
+            "ATR":                 st.column_config.NumberColumn("ATR",               format="%.2f"),
+            "Entry_Reference":     st.column_config.NumberColumn("Entry Ref",         format="%.2f"),
+            "TP":                  st.column_config.NumberColumn("TP",                format="%.2f"),
+            "SL":                  st.column_config.NumberColumn("SL",                format="%.2f"),
+        },
+    )
     st.download_button(
         "⬇️ Download CSV",
         out[cols].to_csv(index=False),
         "ticker_predictions.csv", "text/csv",
-    )
-    st.plotly_chart(
-        px.bar(
-            out.sort_values("P_TP_First"),
-            x="P_TP_First", y="Ticker",
-            color="Signal", orientation="h",
-            color_discrete_map={"BUY": "#26a69a", "WATCH": "#ffa726", "AVOID": "#ef5350"},
-        ),
-        use_container_width=True,
     )
 
 with tab_charts:
