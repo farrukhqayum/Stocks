@@ -59,8 +59,8 @@ with st.expander("⚙️ Advanced settings", expanded=False):
         period = st.selectbox("History", ["2y", "3y", "5y", "10y"], index=2)
         horizon = st.slider("Prediction horizon (days)", 5, 30, 10)
     with c2:
-        tp_mult = st.slider("Take profit (ATR)", 1.3, 6.0, 3.0, 0.25)
-        sl_mult = st.slider("Stop loss (ATR)", 0.75, 4.0, 2.0, 0.25)
+        tp_mult = st.slider("Take profit (ATR)", 1.05, 6.0, 1.30, 0.25)
+        sl_mult = st.slider("Stop loss (ATR)", 0.5, 4.0, 0.75, 0.25)
     with c3:
         pmin = st.slider("Min TP-first probability", 0.40, 0.90, 0.60, 0.01)
         upmin = st.slider("Min upward probability", 0.40, 0.90, 0.55, 0.01)
