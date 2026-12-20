@@ -170,25 +170,28 @@ def build_candlestick_chart(df: pd.DataFrame, ticker: str,
     ]:
         if price is None or not np.isfinite(price):
             continue
-        # Horizontal line — explicit xref/yref so log axes project correctly.
-        fig.add_shape(
-            type="line",
-            xref="x", yref="y",
-            x0=last_date, x1=end_date,
-            y0=float(price), y1=float(price),
+        # Draw as a 2-point Scatter line instead of add_shape. Scatter traces
+        # go through the axis projection directly, so they land at the correct
+        # y-value on any axis type (linear, log, etc.).
+        fig.add_trace(go.Scatter(
+            x=[last_date, end_date],
+            y=[float(price), float(price)],
+            mode="lines",
             line=dict(color=color, width=1.5, dash=dash),
-            row=1, col=1,
-        )
-        # Label at the right end of the segment, in data coordinates.
-        fig.add_annotation(
-            xref="x", yref="y",
-            x=end_date, y=float(price),
-            text=f"{label} {float(price):.2f}",
-            showarrow=False,
-            font=dict(color=color, size=11),
-            xanchor="left", yanchor="middle",
-            row=1, col=1,
-        )
+            showlegend=False,
+            hoverinfo="skip",
+        ), row=1, col=1)
+        # Label at the right end of the segment.
+        fig.add_trace(go.Scatter(
+            x=[end_date],
+            y=[float(price)],
+            mode="text",
+            text=[f"{label} {float(price):.2f}"],
+            textposition="middle right",
+            textfont=dict(color=color, size=11),
+            showlegend=False,
+            hoverinfo="skip",
+        ), row=1, col=1)
 
     # ---------- Row 2: RSI vs RSI_EMA fill (under RSI lines) ----------
     _add_crossover_fill(
