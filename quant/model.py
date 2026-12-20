@@ -4,9 +4,11 @@ from sklearn.ensemble import HistGradientBoostingClassifier, HistGradientBoostin
 from sklearn.impute import SimpleImputer
 from sklearn.pipeline import make_pipeline
 from sklearn.metrics import accuracy_score, roc_auc_score, brier_score_loss
+from .candle_features import add_candle_features, CANDLE_FEATURES
 
 FEATURES = ["r1","r5","r20","r60","mom63","mom126","mom252","sma20","sma50",
-            "sma200","rsi","atrpct","vol20","volratio","range","gap","rel20","rel60"]
+            "sma200","rsi","atrpct","vol20","volratio","range","gap","rel20","rel60",
+            *CANDLE_FEATURES]
 
 DIRECTION_CUTOFF = 0.53   # directional decision threshold used across the app
 
@@ -31,7 +33,9 @@ def features(prices, spy):
         x["volratio"]=v/v.rolling(20).mean(); x["range"]=(h-l)/c; x["gap"]=o/prev-1
         x["rel20"]=c.pct_change(20)-sp.reindex(x.index).rolling(20).sum()
         x["rel60"]=c.pct_change(60)-sp.reindex(x.index).rolling(60).sum()
-        x["Ticker"]=ticker; x["Close"]=c; x["Open"]=o; x["High"]=h; x["Low"]=l; x["ATR"]=atr
+        x["Ticker"]=ticker; x["Close"]=c; x["Open"]=o; x["High"]=h; x["Low"]=l
+        x["Volume"]=v; x["ATR"]=atr
+        x = add_candle_features(x)
         frames.append(x)
     return pd.concat(frames).sort_index()
 

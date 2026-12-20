@@ -220,7 +220,7 @@ def build_candlestick_chart(df: pd.DataFrame, ticker: str,
         uirevision=f"{ticker}|{default_months}",
     )
 
-    fig.update_yaxes(title_text="Price", side="right", row=1, col=1)
+    fig.update_yaxes(title_text="Price", side="right", type="log", row=1, col=1)
     fig.update_yaxes(
         title_text="RSI", range=[0, 100], side="right",
         gridcolor="rgba(158,158,158,0.15)",
