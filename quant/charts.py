@@ -164,22 +164,30 @@ def build_candlestick_chart(df: pd.DataFrame, ticker: str,
     pad       = pd.Timedelta(days=7)
 
     for label, price, color, dash in [
-        ("Price", entry, "#00e676", "solid"),
+        ("Entry", entry, "#00e676", "solid"),
         ("TP",    tp,    "#29b6f6", "dash"),
         ("SL",    sl,    "#ef5350", "dash"),
     ]:
         if price is None or not np.isfinite(price):
             continue
+        # Horizontal line — explicit xref/yref so log axes project correctly.
         fig.add_shape(
-            type="line", row=1, col=1,
-            x0=last_date, x1=end_date, y0=float(price), y1=float(price),
+            type="line",
+            xref="x", yref="y",
+            x0=last_date, x1=end_date,
+            y0=float(price), y1=float(price),
             line=dict(color=color, width=1.5, dash=dash),
+            row=1, col=1,
         )
+        # Label at the right end of the segment, in data coordinates.
         fig.add_annotation(
-            x=end_date, y=float(price), row=1, col=1,
-            text=f"{label} {float(price):.2f}", showarrow=False,
+            xref="x", yref="y",
+            x=end_date, y=float(price),
+            text=f"{label} {float(price):.2f}",
+            showarrow=False,
             font=dict(color=color, size=11),
             xanchor="left", yanchor="middle",
+            row=1, col=1,
         )
 
     # ---------- Row 2: RSI vs RSI_EMA fill (under RSI lines) ----------
