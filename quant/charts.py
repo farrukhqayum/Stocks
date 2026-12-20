@@ -164,7 +164,7 @@ def build_candlestick_chart(df: pd.DataFrame, ticker: str,
     pad       = pd.Timedelta(days=7)
 
     for label, price, color, dash in [
-        ("Entry", entry, "#00e676", "solid"),
+        ("Price", entry, "#00e676", "solid"),
         ("TP",    tp,    "#29b6f6", "dash"),
         ("SL",    sl,    "#ef5350", "dash"),
     ]:
