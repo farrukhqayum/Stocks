@@ -59,7 +59,7 @@ def label_data(p, horizon, tp_mult, sl_mult):
             row=int(rows[i])
             yd[row]=float(g.iloc[i+horizon].Close>entry)
             ytp[row]=result
-            yr[row]=float(g.iloc[i+horizon].Close/entry-1)
+            yr[row]=float((g.iloc[i+horizon].Close-entry)/atr)
     p["yd"],p["ytp"],p["yr"]=yd,ytp,yr
     return p.set_index("Date").drop(columns=["_row"])
 
@@ -89,7 +89,7 @@ def train_predict(panel,horizon,tp_mult,sl_mult,test_fraction=.2):
     latest=panel.sort_index().groupby("Ticker",sort=False).tail(1).copy()
     latest["P_Up"]=dm.predict_proba(latest[FEATURES])[:,1]
     latest["P_TP_First"]=tm.predict_proba(latest[FEATURES])[:,1]
-    latest["Expected_Return"]=rm.predict(latest[FEATURES])
+    latest["Expected_Return"]=rm.predict(latest[FEATURES])*(latest["ATR"]/latest["Close"])
     latest["Entry_Reference"]=latest.Close
     latest["TP"]=latest.Close+tp_mult*latest.ATR
     latest["SL"]=latest.Close-sl_mult*latest.ATR
