@@ -5,6 +5,7 @@ pandas
 numpy
 streamlit
 matplotlib
+plotly
 seaborn
 scikit-learn
 xgboost
