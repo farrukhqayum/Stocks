@@ -42,7 +42,7 @@ col_tickers, col_run = st.columns([4, 1])
 with col_tickers:
     tickers_txt = st.text_input(
         "Ticker universe",
-        value="AAPL, MSFT, NVDA, AMZN, META, GOOGL, AVGO, JPM, COIN, MSTR, QCOM, SWKS, IBM, CRM, SNOW, BABA, XPEV, INTC, SNDK",
+        value="AAPL, MSFT, NVDA, AMD, AMZN, SHOP, META, GOOGL, AVGO, JPM, COIN, MSTR, QCOM, SWKS, IBM, CRM, SNOW, BABA, XPEV, INTC, SNDK",
         placeholder="Comma- or space-separated tickers",
         help="US tickers separated by commas or spaces. SPY is the benchmark automatically.",
     )
